@@ -1,0 +1,24 @@
+
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from backend.services.pdf_service import ask_pdf
+from backend.utils.file_handler import save_upload_file, delete_file
+
+router = APIRouter()
+
+
+@router.post("/pdf-chat")
+async def pdf_chat_api(file: UploadFile = File(...), question: str = Form(...)):
+
+    file_path = None
+
+    try:
+        file_path = save_upload_file(file)
+        answer = ask_pdf(file_path, question)
+
+        return {"response": answer}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        delete_file(file_path)
