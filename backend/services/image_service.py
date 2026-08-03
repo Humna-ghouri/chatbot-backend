@@ -7,10 +7,9 @@ load_dotenv()
 
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-# Real vision model — actually "sees" the image, unlike BLIP captioning
-# which only produced a generic one-line caption that the old code then
-# guessed around. This fixes the "weird/wrong answers" issue.
-VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+# meta-llama/llama-4-scout-17b-16e-instruct was deprecated by Groq.
+# qwen/qwen3.6-27b is the current multimodal (vision) model on Groq.
+VISION_MODEL = "qwen/qwen3.6-27b"
 
 
 def _encode_image_b64(image_path: str) -> str:
@@ -66,7 +65,7 @@ def analyze_image(image_path: str, prompt: str = None):
 
         return {
             "success": True,
-            "caption": answer,   # kept for backward-compat with old field name
+            "caption": answer,
             "answer": answer,
         }
 

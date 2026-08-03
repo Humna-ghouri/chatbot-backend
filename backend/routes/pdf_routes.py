@@ -1,3 +1,7 @@
+"""
+PDF Routes - Simplified (using Groq)
+Same filename, lighter implementation
+"""
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from backend.services.pdf_service import ask_pdf
@@ -8,7 +12,7 @@ router = APIRouter()
 
 @router.post("/pdf-chat")
 async def pdf_chat_api(file: UploadFile = File(...), question: str = Form(...)):
-
+    """Ask questions about PDF using Groq."""
     file_path = None
 
     try:
@@ -21,4 +25,5 @@ async def pdf_chat_api(file: UploadFile = File(...), question: str = Form(...)):
         raise HTTPException(status_code=500, detail=str(e))
 
     finally:
-        delete_file(file_path)
+        if file_path:
+            delete_file(file_path)

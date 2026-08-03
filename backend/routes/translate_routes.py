@@ -1,25 +1,28 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
+"""
+Translation Routes - Simplified (using Groq)
+Same filename, no heavy NLLB model
+"""
+
+from fastapi import APIRouter, Query
 from backend.services.translation_service import translate_text
 
 router = APIRouter()
 
 
-class TranslateRequest(BaseModel):
-    text: str
-    src_lang: str
-    tgt_lang: str
-
-
 @router.post("/translate")
-def translate(data: TranslateRequest):
+def translate(
+    text: str = Query(...),
+    target_language: str = Query(...)
+):
+    """Translate text using Groq (no heavy model)."""
 
-    translated = translate_text(
-        data.text,
-        data.src_lang,
-        data.tgt_lang
-    )
+    result = translate_text(text, target_language)
+
+    if not result.get("success"):
+        return {"error": result.get("error")}
 
     return {
-        "translated_text": translated
+        "translated_text": result["translated_text"],
+        "original_text": result["original_text"],
+        "target_language": result["target_language"],
     }

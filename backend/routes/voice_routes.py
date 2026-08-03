@@ -1,3 +1,8 @@
+"""
+Voice Routes - Simplified (using Groq Whisper)
+Same filename, auto-language detection
+"""
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from backend.services.voice_service import speech_to_text
 from backend.utils.file_handler import save_upload_file, delete_file
@@ -9,46 +14,48 @@ router = APIRouter()
 
 @router.post("/voice")
 async def voice_api(file: UploadFile = File(...)):
-
+    """Transcribe speech to text using Groq Whisper."""
     file_path = None
     wav_path = None
 
     try:
-        # 1. Save uploaded file
+        # Save uploaded file
         file_path = save_upload_file(file)
 
         print("=" * 50)
         print("ORIGINAL FILE:", file_path)
 
-        # 2. Convert WEBM → WAV
-        wav_path = file_path + ".wav"
+        # Convert WEBM → WAV if needed
+        if not file_path.endswith(".wav"):
+            wav_path = file_path + ".wav"
 
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                file_path,
-                "-ar",
-                "16000",
-                "-ac",
-                "1",
-                wav_path,
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    file_path,
+                    "-ar",
+                    "16000",
+                    "-ac",
+                    "1",
+                    wav_path,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
 
-        print("WAV FILE:", wav_path)
-
-        if os.path.exists(wav_path):
-            print("WAV SIZE:", os.path.getsize(wav_path), "bytes")
+            print("WAV FILE:", wav_path)
+            process_file = wav_path
         else:
-            print("WAV FILE NOT CREATED")
+            process_file = file_path
 
-        # 3. Speech to text
-        text = speech_to_text(wav_path)
+        if os.path.exists(process_file):
+            print("FILE SIZE:", os.path.getsize(process_file), "bytes")
+
+        # Speech to text using Groq Whisper
+        text = speech_to_text(process_file)
 
         print("TRANSCRIBED:", text)
         print("=" * 50)
