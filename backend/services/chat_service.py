@@ -1,124 +1,124 @@
-from bson import ObjectId
-from datetime import datetime
+# from bson import ObjectId
+# from datetime import datetime
 
-from backend.database import db
+# from backend.database import db
 
-from backend.models.chat_model import chat_document
-from backend.models.message_model import message_document
-
-
-# ---------------- CREATE CHAT ----------------
-
-async def create_chat(user_id: str):
-
-    chat = chat_document(user_id)
-
-    result = await db.chats.insert_one(chat)
-
-    chat["_id"] = str(result.inserted_id)
-
-    return chat
+# from backend.models.chat_model import chat_document
+# from backend.models.message_model import message_document
 
 
-# ---------------- GET CHAT ----------------
+# # ---------------- CREATE CHAT ----------------
 
-async def get_chat(chat_id: str):
+# async def create_chat(user_id: str):
 
-    chat = await db.chats.find_one(
-        {
-            "_id": ObjectId(chat_id),
-            "deleted": False
-        }
-    )
+#     chat = chat_document(user_id)
 
-    if not chat:
-        return None
+#     result = await db.chats.insert_one(chat)
 
-    chat["_id"] = str(chat["_id"])
+#     chat["_id"] = str(result.inserted_id)
 
-    return chat
+#     return chat
 
 
-# ---------------- SAVE MESSAGE ----------------
+# # ---------------- GET CHAT ----------------
 
-async def save_message(chat_id, role, content):
+# async def get_chat(chat_id: str):
 
-    message = message_document(
-        chat_id,
-        role,
-        content
-    )
+#     chat = await db.chats.find_one(
+#         {
+#             "_id": ObjectId(chat_id),
+#             "deleted": False
+#         }
+#     )
 
-    await db.messages.insert_one(message)
+#     if not chat:
+#         return None
 
-    await db.chats.update_one(
-        {
-            "_id": ObjectId(chat_id)
-        },
-        {
-            "$set": {
-                "updated_at": datetime.utcnow(),
-                "last_message": content
-            },
-            "$inc": {
-                "message_count": 1
-            }
-        }
-    )
+#     chat["_id"] = str(chat["_id"])
 
-    return message
+#     return chat
 
 
-# ---------------- GET CHAT HISTORY ----------------
+# # ---------------- SAVE MESSAGE ----------------
 
-async def get_messages(chat_id):
+# async def save_message(chat_id, role, content):
 
-    cursor = db.messages.find(
-        {
-            "chat_id": chat_id
-        }
-    ).sort("created_at", 1)
+#     message = message_document(
+#         chat_id,
+#         role,
+#         content
+#     )
 
-    messages = []
+#     await db.messages.insert_one(message)
 
-    async for msg in cursor:
+#     await db.chats.update_one(
+#         {
+#             "_id": ObjectId(chat_id)
+#         },
+#         {
+#             "$set": {
+#                 "updated_at": datetime.utcnow(),
+#                 "last_message": content
+#             },
+#             "$inc": {
+#                 "message_count": 1
+#             }
+#         }
+#     )
 
-        msg["_id"] = str(msg["_id"])
-
-        messages.append(msg)
-
-    return messages
-
-
-# ---------------- EDIT MESSAGE ----------------
-
-async def edit_message(message_id, text):
-
-    await db.messages.update_one(
-        {
-            "_id": ObjectId(message_id)
-        },
-        {
-            "$set": {
-                "content": text,
-                "edited": True,
-                "updated_at": datetime.utcnow()
-            }
-        }
-    )
+#     return message
 
 
-# ---------------- DELETE CHAT ----------------
+# # ---------------- GET CHAT HISTORY ----------------
 
-async def delete_chat(chat_id):
+# async def get_messages(chat_id):
 
-    await db.chats.update_one(
-        {
-            "_id": ObjectId(chat_id)
-        },
-        {
-            "$set": {
-                "deleted": True
-            }
-        }
-    )
+#     cursor = db.messages.find(
+#         {
+#             "chat_id": chat_id
+#         }
+#     ).sort("created_at", 1)
+
+#     messages = []
+
+#     async for msg in cursor:
+
+#         msg["_id"] = str(msg["_id"])
+
+#         messages.append(msg)
+
+#     return messages
+
+
+# # ---------------- EDIT MESSAGE ----------------
+
+# async def edit_message(message_id, text):
+
+#     await db.messages.update_one(
+#         {
+#             "_id": ObjectId(message_id)
+#         },
+#         {
+#             "$set": {
+#                 "content": text,
+#                 "edited": True,
+#                 "updated_at": datetime.utcnow()
+#             }
+#         }
+#     )
+
+
+# # ---------------- DELETE CHAT ----------------
+
+# async def delete_chat(chat_id):
+
+#     await db.chats.update_one(
+#         {
+#             "_id": ObjectId(chat_id)
+#         },
+#         {
+#             "$set": {
+#                 "deleted": True
+#             }
+#         }
+#     )

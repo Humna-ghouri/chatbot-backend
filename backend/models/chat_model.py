@@ -1,20 +1,20 @@
-from datetime import datetime
-from bson import ObjectId
+# from datetime import datetime
+# from bson import ObjectId
 
 
-def chat_document(user_id: str, title: str = "New Chat"):
-    return {
-        "user_id": user_id,
+# def chat_document(user_id: str, title: str = "New Chat"):
+#     return {
+#         "user_id": user_id,
 
-        "title": title,
+#         "title": title,
 
-        "created_at": datetime.utcnow(),
+#         "created_at": datetime.utcnow(),
 
-        "updated_at": datetime.utcnow(),
+#         "updated_at": datetime.utcnow(),
 
-        "deleted": False,
+#         "deleted": False,
 
-        "last_message": None,
+#         "last_message": None,
 
-        "message_count": 0
-    }
+#         "message_count": 0
+#     }
